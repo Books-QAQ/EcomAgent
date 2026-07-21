@@ -1,0 +1,155 @@
+syntax = "proto3";
+
+package proto;
+option go_package = "github.com/Books-QAQ/ecommerce-ai-agent/proto";
+
+// ==================== 通用 ====================
+
+message Pagination {
+  int32 page = 1;
+  int32 page_size = 2;
+  int64 total = 3;
+}
+
+message Empty {}
+
+// ==================== 用户 ====================
+
+service UserService {
+  rpc GetUser(GetUserReq) returns (GetUserResp);
+  rpc GetUserByPhone(GetUserByPhoneReq) returns (GetUserResp);
+}
+
+message GetUserReq {
+  uint64 user_id = 1;
+}
+
+message GetUserByPhoneReq {
+  string phone = 1;
+}
+
+message GetUserResp {
+  uint64 id = 1;
+  string username = 2;
+  string phone = 3;
+  string email = 4;
+  int32 role = 5;
+  int32 status = 6;
+}
+
+// ==================== 订单 ====================
+
+service OrderService {
+  rpc GetOrder(GetOrderReq) returns (GetOrderResp);
+  rpc ListOrders(ListOrdersReq) returns (ListOrdersResp);
+  rpc UpdateOrderStatus(UpdateOrderStatusReq) returns (UpdateOrderStatusResp);
+}
+
+message GetOrderReq {
+  uint64 order_id = 1;
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNKNOWN = 0;
+  PENDING_SHIP = 1;     // 待发货
+  PREPARING = 2;         // 备货中
+  PENDING_PICKUP = 3;    // 待揽收
+  IN_TRANSIT = 4;        // 运输中
+  DELIVERING = 5;        // 派送中
+  SIGNED = 6;            // 已签收
+  COMPLETED = 7;         // 已完成
+  CANCELLED = 8;         // 已取消
+  RETURNING = 9;         // 退货中
+}
+
+message GetOrderResp {
+  uint64 id = 1;
+  string order_no = 2;
+  uint64 shop_id = 3;
+  uint64 user_id = 4;
+  string buyer_name = 5;
+  string buyer_phone = 6;
+  string buyer_address = 7;
+  double total_amount = 8;
+  OrderStatus status = 9;
+  string note = 10;
+  string created_at = 11;
+}
+
+message ListOrdersReq {
+  uint64 shop_id = 1;
+  OrderStatus status = 2;
+  string start_date = 3;
+  string end_date = 4;
+  Pagination pagination = 5;
+}
+
+message ListOrdersResp {
+  repeated GetOrderResp orders = 1;
+  Pagination pagination = 2;
+}
+
+message UpdateOrderStatusReq {
+  uint64 order_id = 1;
+  OrderStatus status = 2;
+  string operator = 3;
+  string remark = 4;
+}
+
+message UpdateOrderStatusResp {
+  bool success = 1;
+}
+
+// ==================== 物流 ====================
+
+service LogisticsService {
+  rpc QueryTrack(QueryTrackReq) returns (QueryTrackResp);
+  rpc CreateWaybill(CreateWaybillReq) returns (CreateWaybillResp);
+  rpc EstimateCost(EstimateCostReq) returns (EstimateCostResp);
+}
+
+message QueryTrackReq {
+  string waybill_no = 1;
+  string provider_code = 2;
+}
+
+message TrackEvent {
+  string status = 1;
+  string status_desc = 2;
+  string location = 3;
+  string event_time = 4;
+}
+
+message QueryTrackResp {
+  string waybill_no = 1;
+  string provider_code = 2;
+  string current_status = 3;
+  repeated TrackEvent events = 4;
+}
+
+message CreateWaybillReq {
+  uint64 order_id = 1;
+  string provider_code = 2;
+  string sender_address = 3;
+  string receiver_address = 4;
+  double weight = 5;
+}
+
+message CreateWaybillResp {
+  string waybill_no = 1;
+  string e_waybill_data = 2;
+}
+
+message EstimateCostReq {
+  string from_address = 1;
+  string to_address = 2;
+  double weight = 3;
+  string provider_code = 4;
+}
+
+message EstimateCostResp {
+  string provider_code = 1;
+  string provider_name = 2;
+  double cost = 3;
+  int32 estimated_days = 4;
+}

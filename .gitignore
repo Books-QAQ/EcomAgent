@@ -1,11 +1,15 @@
 # Binaries
+bin/
 *.exe
-*.exe~
 *.dll
 *.so
 *.dylib
-bin/
-dist/
+
+# Test binary
+*.test
+
+# Go workspace
+go.work
 
 # IDE
 .idea/
@@ -18,33 +22,32 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Go
-vendor/
-*.test
-*.out
-*.prof
-
 # Environment
 .env
 .env.local
 .env.*.local
 
-# Node
-node_modules/
-.next/
-out/
-
 # Logs
-*.log
 logs/
+*.log
 
-# Temp
+# Data
+data/
 tmp/
-temp/
 
 # Docker
-docker-compose.override.yml
+deploy/docker/volumes/
 
-# AI / LLM
-*.gguf
-models/
+# Node (前端)
+web/node_modules/
+web/.next/
+web/out/
+web/dist/
+
+# Config (不要提交含密钥的配置文件)
+config.local.yaml
+config.prod.yaml
+
+# ==================== 保留 ====================
+# .gitkeep 用于保留空目录结构
+!.gitkeep

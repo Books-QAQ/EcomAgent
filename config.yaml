@@ -1,0 +1,78 @@
+# E-Commerce AI Agent 配置文件
+# 环境变量可覆盖所有配置项
+
+app:
+  name: ecommerce-ai-agent
+  env: dev   # dev | test | prod
+  port: 8080
+
+mysql:
+  host: localhost
+  port: 3306
+  user: root
+  password: root123
+  database: ecommerce
+  max_conn: 100
+
+redis:
+  addr: localhost:6379
+  password: ""
+  db: 0
+  pool_size: 20
+
+kafka:
+  brokers:
+    - localhost:9092
+  group_id: ecommerce-agent
+
+milvus:
+  addr: localhost:19530
+
+minio:
+  endpoint: localhost:9000
+  access_key: minioadmin
+  secret_key: minioadmin
+  bucket: ecommerce
+  use_ssl: false
+
+jwt:
+  secret: change-me-in-production
+  expire_hour: 24
+
+llm:
+  provider: deepseek    # deepseek | openai | local
+  api_key: ${LLM_API_KEY}
+  base_url: https://api.deepseek.com/v1
+  model: deepseek-chat
+  max_tokens: 4096
+  temperature: 0.1
+  local_model: ""       # 降级用的本地 GGUF 模型路径
+
+services:
+  user:
+    host: localhost
+    port: 50051
+  order:
+    host: localhost
+    port: 50052
+  logistics:
+    host: localhost
+    port: 50053
+  warehouse:
+    host: localhost
+    port: 50054
+  shipment:
+    host: localhost
+    port: 50055
+  return:
+    host: localhost
+    port: 50056
+  notify:
+    host: localhost
+    port: 50057
+  analytics:
+    host: localhost
+    port: 50058
+  ai_agent:
+    host: localhost
+    port: 50059
